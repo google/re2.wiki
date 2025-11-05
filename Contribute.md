@@ -18,6 +18,8 @@ $ make test
 The test output should end with the line ` ALL TESTS PASSED. `
 (Make may print an ` rm ` command after that.)
 
+If you prefer, you can use CMake or Bazel. See README.md for instructions.
+
 You should also add tests covering the code you are adding.  If this is a bug fix, add a test that checks the bug is really fixed.
 
 ## Code review
@@ -27,24 +29,13 @@ The code review process is managed by using git to submit to the code review ser
 
 ### Configuring your Git client
 
-Start by double-checking that you have cloned your Git repository from https://code.googlesource.com/re2, not from GitHub. That server is the code review server, running Gerrit.
+Start by double-checking that you have cloned your Git repository from GitHub, not from Gerrit.
+
+(We used to use the Gerrit repo at https://code.googlesource.com/re2 and used Gerrit code reviews, but now GitHub is the source of truth and we use GitHub PRs.)
 
 <pre>
 $ git config remote.origin.url
-https://code.googlesource.com/re2
-</pre>
-
-Next, configure a command shortcut <code>git upload</code>.
-
-<pre>
-$ git config alias.upload 'push origin HEAD:refs/for/main'
-</pre>
-
-Next, install the Gerrit commit hook, which adds a Change-Id line to any commit you make.
-
-<pre>
-$ cd .git/hooks
-$ ln -s ../../lib/git/commit-msg.hook commit-msg
+https://github.com/google/re2
 </pre>
 
 If you don't have them set globally already, set the default user name and email address to use in commits.
@@ -56,14 +47,8 @@ $ git config user.email gre@swtch.com
 
 ### Creating a change
 
-The code review process requires that each change live in a branch with exactly one commit beyond the main branch.
-Start by switching to a new branch; you can choose any name. In this example we'll use <code>bugfix</code>
-
-<pre>
-$ git checkout -b bugfix
-</pre>
-
-Now make whatever changes you need to make, and commit them with <code>git add</code> and <code>git commit</code>.
+After checking out the main branch, 
+make whatever changes you need to make, and commit them with <code>git add</code> and <code>git commit</code>.
 
 <pre>
 $ git add re2/re2.cc
@@ -101,17 +86,9 @@ $ git rebase origin/main
 If files you were editing have changed, Git does its best to merge the remote changes into your local changes. It may leave some files to merge by hand.
 After making any necessary edits, commit them using <code>git commit --amend</code>, as usual.
 
-### Log in to the code review site
+### Send a pull request
 
-In order to upload a change, you must log in to the code review site, obtain a password, and store
-that password where Git can find it. You only need to do this for your first change.
-Subsequent changes will use the same password.
-
-Open your web browser and log in to https://code-review.googlesource.com/.
-Visit https://code-review.googlesource.com/#/settings/http-password and click “Obtain Password.”
-After selecting which Google Account to create a Git password for, you should end up on a page
-with a password and instructions for installing that password for use by Git.
-Follow those instructions.
+See [GitHub's documentation](https://github.blog/developer-skills/github/beginners-guide-to-github-creating-a-pull-request/) for how to create a pull request.
 
 ### Sign the CLA
 
@@ -122,41 +99,6 @@ You need to complete one of the contributor license agreements:
   * If your organization is the copyright holder, the organization will need to agree to the [corporate contributor license agreement](http://code.google.com/legal/corporate-cla-v1.0.html).  (If the copyright holder for your code has already completed the agreement in connection with another Google open source project, it does not need to be completed again.)
 
 This rigmarole needs to be done only for your first submission.
-
-### Uploading a change
-
-When the change is ready, upload it using <code>git upload</code>, which you defined earlier.
-
-<pre>
-$ git upload
-</pre>
-
-Uploading the change will trigger mail to the RE2 developers that a new change is ready.
-
-### Reviewing code
-
-Running ` git upload ` will send an email to you and the reviewers asking them to visit the issue's web page and make coments on the change. When done, the reviewer sends comments back using the web page.
-
-### Revise and upload
-
-You will probably revise your code in response to the reviewer comments. When you have revised the code and are ready for another round of review, update the change as before, with <code>git add</code> and <code>git commit --amend</code>, and then re-run <code>git upload</code>.
-
-In addition to the <code>git upload</code>, you should visit the code review web page and reply to the comments, letting the reviewer know that you've addressed them or explain why you haven't.
-Once your line-by-line comment replies are ready and you've uploaded the new version, click “Reply” and enter “PTAL” (please take another look) as the message.
-
-The reviewer can comment on the new copy, and the process repeats. The reviewer approves the change by replying with a +1.
-Trusted reviewers can give the change a +2 score and submit it by clicking the “Submit”  button.
-When that happens, you get an email that the code has been submitted.
-
-The change is submitted with additional metadata in the change description, so you will not be able to merge it with
-your work directly. 
-Instead, switch back to the main branch, discard the old branch, and pull your work back into main.
-
-<pre>
-$ git checkout main
-$ git branch -d bugfix
-$ git pull
-</pre>
 
 ## Copyright
 
